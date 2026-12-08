@@ -7,8 +7,8 @@
 #
 # Uses a GitHub App (via actions/create-github-app-token) to authenticate
 # with the Dependabot alerts REST API, since GITHUB_TOKEN does not have
-# access to this endpoint. Requires DEPENDABOT_APP_ID (variable) and
-# DEPENDABOT_APP_PRIVATE_KEY (secret).
+# access to this endpoint. DEPENDABOT_APP_ID may be a variable or secret;
+# DEPENDABOT_APP_PRIVATE_KEY must be a secret.
 
 name: fix-dependabot-alerts
 
@@ -64,7 +64,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
-          app-id: ${{ vars.DEPENDABOT_APP_ID }}
+          client-id: ${{ vars.DEPENDABOT_APP_ID || secrets.DEPENDABOT_APP_ID }}
           private-key: ${{ secrets.DEPENDABOT_APP_PRIVATE_KEY }}
 
       - name: Verify gh authentication and cache alerts
@@ -627,7 +627,7 @@ jobs:
         if: ${{ steps.fix.outputs.changes == 'true' && steps.build.outputs.build_ok == 'true' }}
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
-          app-id: ${{ vars.DEPENDABOT_APP_ID }}
+          client-id: ${{ vars.DEPENDABOT_APP_ID || secrets.DEPENDABOT_APP_ID }}
           private-key: ${{ secrets.DEPENDABOT_APP_PRIVATE_KEY }}
 
       - name: Create pull request
